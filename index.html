@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>JEE Prep Tracker</title>
+    
+    <!-- PWA Specification -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#080c14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js and PDF.js CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER (Compact for mobile) -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>JEE Prep Tracker</h1>
+                    <p class="subtitle">N Sai Varun • 5842146</p>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <button id="backupRestoreBtn" class="btn-icon" title="Backup & Restore">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </button>
+                <button id="resetDataBtn" class="btn-icon" title="Reset Progress">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN ROUTED VIEWS -->
+        <main class="app-views-container">
+            
+            <!-- VIEW 1: DASHBOARD -->
+            <section id="viewDashboard" class="app-view active">
+                <!-- EXAM READINESS OVERVIEW -->
+                <div class="glass-card panel-card">
+                    <h2 class="panel-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Overall Exam Readiness
+                    </h2>
+                    <div class="readiness-gauge-container-mobile">
+                        <div class="progress-ring-box">
+                            <svg class="progress-ring" width="110" height="110">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="45" cx="55" cy="55"/>
+                                <circle id="overallProgressRing" class="progress-ring__circle" stroke="var(--accent-success)" stroke-width="8" fill="transparent" r="45" cx="55" cy="55"/>
+                            </svg>
+                            <div class="progress-ring-text">
+                                <span id="overallPercentageText">0%</span>
+                                <span class="label">Ready</span>
+                            </div>
+                        </div>
+                        <div class="readiness-breakdown">
+                            <div class="stat-row">
+                                <span class="stat-label"><span class="dot concept-dot"></span>Concepts</span>
+                                <span id="conceptsBarText" class="stat-val">0/50</span>
+                            </div>
+                            <div class="stat-progress-bar"><div id="conceptsBar" class="bar concept-bar" style="width: 0%"></div></div>
+
+                            <div class="stat-row">
+                                <span class="stat-label"><span class="dot pyq-dot"></span>PYQs</span>
+                                <span id="pyqsBarText" class="stat-val">0/50</span>
+                            </div>
+                            <div class="stat-progress-bar"><div id="pyqsBar" class="bar pyq-bar" style="width: 0%"></div></div>
+
+                            <div class="stat-row">
+                                <span class="stat-label"><span class="dot rev1-dot"></span>1st Rev</span>
+                                <span id="rev1BarText" class="stat-val">0/50</span>
+                            </div>
+                            <div class="stat-progress-bar"><div id="rev1Bar" class="bar rev1-bar" style="width: 0%"></div></div>
+
+                            <div class="stat-row">
+                                <span class="stat-label"><span class="dot rev2-dot"></span>2nd Rev</span>
+                                <span id="rev2BarText" class="stat-val">0/50</span>
+                            </div>
+                            <div class="stat-progress-bar"><div id="rev2Bar" class="bar rev2-bar" style="width: 0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WEEKLY MARKS TREND CHART -->
+                <div class="glass-card panel-card card-spaced">
+                    <div class="panel-header-row">
+                        <h2 class="panel-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            Weekly Marks Trend
+                        </h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="marksTrendChart"></canvas>
+                        <div id="noChartData" class="no-data-placeholder">
+                            <p>No test marks added yet. Go to the "Test Center" tab to upload PDFs or type marks manually.</p>
+                        </div>
+                    </div>
+                    <div id="marksStatsSummary" class="marks-stats-grid hidden">
+                        <div class="stat-mini-box">
+                            <span class="lbl">Last Score</span>
+                            <span id="lastTotalMarks" class="val">--</span>
+                        </div>
+                        <div class="stat-mini-box">
+                            <span class="lbl">Avg Score</span>
+                            <span id="avgTotalMarks" class="val">--</span>
+                        </div>
+                        <div class="stat-mini-box">
+                            <span class="lbl">Best Rank</span>
+                            <span id="bestRank" class="val">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PREPARATION ALERTS -->
+                <div class="glass-card panel-card card-spaced">
+                    <h2 class="panel-title text-amber">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Mother's Alerts
+                    </h2>
+                    <div id="motherAlertsList" class="alerts-list">
+                        <div class="alert-item default-alert">
+                            <p>Complete at least 5 chapters to trigger preparation alerts and recommendations.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: CHECKLIST -->
+            <section id="viewChecklist" class="app-view">
+                <!-- STICKY SUBJECT NAVIGATION & FILTERS -->
+                <div class="sticky-controls">
+                    <div class="subject-tabs-container">
+                        <button class="sub-tab active" data-subject="physics" id="tabPhysics">
+                            <span class="tab-icon font-phys">P</span> Physics
+                            <span class="tab-badge" id="badgePhys">0%</span>
+                        </button>
+                        <button class="sub-tab" data-subject="chemistry" id="tabChemistry">
+                            <span class="tab-icon font-chem">C</span> Chemistry
+                            <span class="tab-badge" id="badgeChem">0%</span>
+                        </button>
+                        <button class="sub-tab" data-subject="maths" id="tabMaths">
+                            <span class="tab-icon font-math">M</span> Math
+                            <span class="tab-badge" id="badgeMath">0%</span>
+                        </button>
+                    </div>
+
+                    <div class="filter-controls-row">
+                        <!-- Year Filters -->
+                        <div class="segmented-control">
+                            <button class="seg-btn active" data-year="all">All</button>
+                            <button class="seg-btn" data-year="11">Class 11</button>
+                            <button class="seg-btn" data-year="12">Class 12</button>
+                        </div>
+
+                        <!-- Progress Filters -->
+                        <select id="completionFilter" class="form-select select-sm">
+                            <option value="all">All Chapters</option>
+                            <option value="incomplete">Incomplete</option>
+                            <option value="completed">Completed</option>
+                        </select>
+
+                        <!-- Search input -->
+                        <div class="search-input-box">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="chapterSearchInput" placeholder="Search...">
+                        </div>
+                    </div>
+
+                    <!-- Checkbox legends -->
+                    <div class="checkbox-legend-bar">
+                        <div class="legend-item"><span class="legend-box concept-box"></span> Concept</div>
+                        <div class="legend-item"><span class="legend-box pyq-box"></span> PYQ</div>
+                        <div class="legend-item"><span class="legend-box rev1-box"></span> 1st Rev</div>
+                        <div class="legend-item"><span class="legend-box rev2-box"></span> 2nd Rev</div>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC CHAPTERS CONTAINER -->
+                <div id="chaptersContainer" class="chapters-grid">
+                    <!-- Cards dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- VIEW 3: TESTS CENTER -->
+            <section id="viewTests" class="app-view">
+                <!-- UPLOADER -->
+                <div class="glass-card panel-card">
+                    <h2 class="panel-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        Narayana PDF Uploader
+                    </h2>
+                    <p class="panel-desc">Drag & drop the weekly marks PDF sheet to automatically extract N Sai Varun's scores.</p>
+
+                    <!-- Dropzone -->
+                    <div class="excel-dropzone" id="pdfDropzone">
+                        <input type="file" id="pdfFileInput" accept=".pdf" hidden>
+                        <svg class="upload-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <p class="dropzone-text">Tap here to select PDF or drag it here</p>
+                    </div>
+                    
+                    <div class="button-container-row">
+                        <button id="addManualMarksBtn" class="btn btn-secondary btn-full">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Marks Manually
+                        </button>
+                        <button id="viewHistoryBtn" class="btn btn-primary btn-full">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            View Scores List
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM MOBILE NAVIGATION TAB BAR -->
+        <nav class="bottom-nav">
+            <button class="nav-tab active" data-view="viewDashboard">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="nav-lbl">Dashboard</span>
+            </button>
+            <button class="nav-tab" data-view="viewChecklist">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span class="nav-lbl">Checklist</span>
+            </button>
+            <button class="nav-tab" data-view="viewTests">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span class="nav-lbl">Test Center</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODAL: PDF PREVIEW CONFIRMATION -->
+    <div id="pdfConfirmModal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Confirm Extracted PDF Marks</h2>
+                <button class="close-modal-btn" id="closePdfConfirmModal">&times;</button>
+            </div>
+            <form id="pdfConfirmForm" class="modal-form">
+                <div class="form-group">
+                    <label for="pdfTestName">Test Name (Guessed from PDF)</label>
+                    <input type="text" id="pdfTestName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pdfTestDate">Test Date</label>
+                        <input type="date" id="pdfTestDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfStudentInfo">Student Identified</label>
+                        <input type="text" id="pdfStudentInfo" readonly value="N Sai Varun (5842146)">
+                    </div>
+                </div>
+                <div class="form-row-three">
+                    <div class="form-group">
+                        <label for="pdfPhysMarks">Physics Marks</label>
+                        <input type="number" id="pdfPhysMarks" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfChemMarks">Chemistry Marks</label>
+                        <input type="number" id="pdfChemMarks" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfMathMarks">Maths Marks</label>
+                        <input type="number" id="pdfMathMarks" required min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pdfMaxMarks">Max Subject Marks</label>
+                        <input type="number" id="pdfMaxMarks" required value="120" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfTestRank">Class/Batch Rank</label>
+                        <input type="number" id="pdfTestRank" placeholder="N/A" min="1">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelPdfConfirm">Cancel</button>
+                    <button type="submit" class="btn btn-success">Verify & Save Marks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MANUAL MARKS DIALOG -->
+    <div id="manualMarksModal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Add Weekly Test Marks</h2>
+                <button class="close-modal-btn" id="closeManualMarksModal">&times;</button>
+            </div>
+            <form id="manualMarksForm" class="modal-form">
+                <div class="form-group">
+                    <label for="testName">Test Name / Code</label>
+                    <input type="text" id="testName" required placeholder="Narayana Weekly Grand Test 4">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="testDate">Test Date</label>
+                        <input type="date" id="testDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="testRank">Class/Batch Rank</label>
+                        <input type="number" id="testRank" placeholder="e.g. 5" min="1">
+                    </div>
+                </div>
+                <div class="form-row-three">
+                    <div class="form-group">
+                        <label for="physMarks">Physics Marks</label>
+                        <input type="number" id="physMarks" required placeholder="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="chemMarks">Chemistry Marks</label>
+                        <input type="number" id="chemMarks" required placeholder="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="mathMarks">Maths Marks</label>
+                        <input type="number" id="mathMarks" required placeholder="0" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maxMarks">Max Subject Marks</label>
+                        <input type="number" id="maxMarks" value="120" required placeholder="e.g. 120" min="1">
+                    </div>
+                    <div class="form-group">
+                        <div class="calc-total-box">
+                            <span class="label">Calculated Total:</span>
+                            <span id="calcTotalText" class="calculated-total">0 / 360</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelManualMarks">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Test Marks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TEST HISTORY TABLE -->
+    <div id="testHistoryModal" class="modal-overlay hidden">
+        <div class="modal-content glass-card modal-large">
+            <div class="modal-header">
+                <h2>Narayana Test Marks History</h2>
+                <button class="close-modal-btn" id="closeHistoryModal">&times;</button>
+            </div>
+            <div class="history-table-container">
+                <table class="data-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Test Name</th>
+                            <th>Physics</th>
+                            <th>Chemistry</th>
+                            <th>Maths</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                            <th>Rank</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Dynamic list -->
+                    </tbody>
+                </table>
+                <div id="noHistoryData" class="no-data-placeholder">
+                    <p>No test scores logged yet.</p>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="closeHistoryModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BACKUP & RESTORE DIALOG -->
+    <div id="backupRestoreModal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Backup & Restore Progress</h2>
+                <button class="close-modal-btn" id="closeBackupModal">&times;</button>
+            </div>
+            <div class="backup-modal-body">
+                <div class="backup-section">
+                    <h3>Save Progress (Backup)</h3>
+                    <p>Download a backup JSON file containing all checked chapters, comment notes, and weekly scores. Save this to prevent any data loss.</p>
+                    <button id="exportBackupBtn" class="btn btn-primary btn-full">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download Backup File
+                    </button>
+                </div>
+                <div class="divider"></div>
+                <div class="backup-section">
+                    <h3>Restore Progress (Restore)</h3>
+                    <p>Upload a previously downloaded JSON backup file to restore progress and scores.</p>
+                    <div class="file-upload-wrapper">
+                        <button class="btn btn-secondary btn-full" id="triggerImportBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            Select Backup File (.json)
+                        </button>
+                        <input type="file" id="importFileInput" accept=".json" hidden>
+                    </div>
+                    <p id="importFeedbackMsg" class="feedback-msg"></p>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="closeBackupModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCRIPT -->
+    <script src="app.js?v=3"></script>
+    <script>
+        // Self-healing PWA cache bust and service worker reset
+        const APP_VERSION = '5'; // Force reset cache to bust stale SW
+        if (localStorage.getItem('app_version') !== APP_VERSION) {
+            localStorage.setItem('app_version', APP_VERSION);
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(regs => {
+                    for (let reg of regs) reg.unregister();
+                });
+            }
+            if ('caches' in window) {
+                caches.keys().then(names => {
+                    for (let name of names) caches.delete(name);
+                });
+            }
+            setTimeout(() => {
+                window.location.reload(true);
+            }, 300);
+        }
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registered successfully!', reg))
+                    .catch(err => console.log('Service Worker registration failed!', err));
+            });
+        }
+    </script>
+</body>
+</html>
